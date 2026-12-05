@@ -89,13 +89,24 @@ public class GeminiService {
 
     // The one method other code calls: trip context in, checked itinerary out (or a clear error).
     public Itinerary generateItinerary(TripContext context) {
-        String raw = callGemini(mapper.writeValueAsString(context));
+        return generateItinerary(context, null);
+    }
+
+    // Same as above, accepting an optional per-request Gemini API key from the client.
+    public Itinerary generateItinerary(TripContext context, String requestApiKey) {
+        String raw = callGemini(mapper.writeValueAsString(context), requestApiKey);
         return parseAndCheck(raw, context);
     }
 
     // Generates and validates a pre-trip destination briefing (BRIEF-01).
     public TripBriefing generateBriefing(TripContext context) {
-        String raw = callGeminiWithPrompt(mapper.writeValueAsString(context), briefingSystemPrompt, briefingSchema, "a trip briefing");
+        return generateBriefing(context, null);
+    }
+
+    // Same as above, accepting an optional per-request Gemini API key from the client.
+    public TripBriefing generateBriefing(TripContext context, String requestApiKey) {
+        String raw = callGeminiWithPrompt(
+                mapper.writeValueAsString(context), briefingSystemPrompt, briefingSchema, "a trip briefing", requestApiKey);
         return parseAndCheckBriefing(raw, context);
     }
 
@@ -167,14 +178,23 @@ public class GeminiService {
     // ---------- the API call (with MVP-12 auto-retry on temporary errors) ----------
 
     String callGemini(String tripContextJson) {
-        return callGeminiWithPrompt(tripContextJson, systemPrompt, schema, "an itinerary");
+        return callGemini(tripContextJson, null);
+    }
+
+    String callGemini(String tripContextJson, String requestApiKey) {
+        return callGeminiWithPrompt(tripContextJson, systemPrompt, schema, "an itinerary", requestApiKey);
     }
 
     String callGeminiWithPrompt(String tripContextJson, String instruction, JsonNode outputSchema, String label) {
+        return callGeminiWithPrompt(tripContextJson, instruction, outputSchema, label, null);
+    }
+
+    String callGeminiWithPrompt(String tripContextJson, String instruction, JsonNode outputSchema, String label, String requestApiKey) {
         // Checked here, not at startup, so teammates without a key can still run the backend.
-        String key = apiKeyOverride != null ? apiKeyOverride : System.getenv("GEMINI_API_KEY");
+        String key = resolveApiKey(requestApiKey);
         if (key == null || key.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "GEMINI_API_KEY is not set on the backend");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Gemini API key is not set. Click \"Gemini API Key\" in the sidebar to add your key, or set GEMINI_API_KEY on the backend.");
         }
         String model = System.getenv().getOrDefault("GEMINI_MODEL", DEFAULT_MODEL);
 
@@ -229,6 +249,16 @@ public class GeminiService {
         }
 
         throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Gemini failed after " + MAX_TRIES + " tries");
+    }
+
+    private String resolveApiKey(String requestApiKey) {
+        if (requestApiKey != null && !requestApiKey.isBlank()) {
+            return requestApiKey.trim();
+        }
+        if (apiKeyOverride != null && !apiKeyOverride.isBlank()) {
+            return apiKeyOverride.trim();
+        }
+        return System.getenv("GEMINI_API_KEY");
     }
 
     private void waitBeforeRetry() {

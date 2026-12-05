@@ -201,6 +201,25 @@ class GeminiServiceTest {
         assertEquals(2, briefing.souvenirs().size());
     }
 
+    @Test
+    void requestApiKeyOverridesDefaultKeyInHeader() throws Exception {
+        java.util.concurrent.atomic.AtomicReference<String> sentKey = new java.util.concurrent.atomic.AtomicReference<>();
+
+        GeminiService customKeyGemini = new GeminiService(
+                mapper,
+                req -> {
+                    sentKey.set(req.headers().firstValue("x-goog-api-key").orElse(null));
+                    return fakeHttpResponse(200, savedAnswer);
+                },
+                d -> {},
+                "fallback-default-key"
+        );
+
+        customKeyGemini.generateItinerary(sampleTrip, "  user-supplied-key-123  ");
+
+        assertEquals("user-supplied-key-123", sentKey.get());
+    }
+
     // Wraps model text the way Gemini's Interactions API does: steps[model_output].content[text].text
     private String asGeminiResponse(String modelText) {
         return mapper.writeValueAsString(Map.of("steps", List.of(Map.of(

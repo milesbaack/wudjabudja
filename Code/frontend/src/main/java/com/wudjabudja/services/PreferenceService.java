@@ -20,8 +20,7 @@ import java.util.Map;
  */
 public class PreferenceService {
 
-    private static final String DEFAULT_BASE_URL = "http://localhost:8080";
-    private final String baseUrl;
+    private final String explicitBaseUrl;
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper;
 
@@ -29,17 +28,21 @@ public class PreferenceService {
     private static PreferenceRequest currentPreferences;
 
     public PreferenceService() {
-        this(DEFAULT_BASE_URL);
+        this(null);
     }
 
     public PreferenceService(String baseUrl) {
-        this.baseUrl = baseUrl;
+        this.explicitBaseUrl = (baseUrl != null && !baseUrl.isBlank()) ? baseUrl : null;
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(3))
                 .build();
         this.objectMapper = new ObjectMapper();
         this.objectMapper.registerModule(new JavaTimeModule());
         this.objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
+    }
+
+    private String resolvedBaseUrl() {
+        return explicitBaseUrl != null ? explicitBaseUrl : BackendClient.getBaseUrl();
     }
 
     /**
@@ -66,7 +69,7 @@ public class PreferenceService {
             System.out.println("MVP-08 Sending POST /api/trips/" + tripId + "/preferences:\n" + jsonPayload);
 
             HttpRequest httpRequest = HttpRequest.newBuilder()
-                    .uri(URI.create(baseUrl + "/api/trips/" + tripId + "/preferences"))
+                    .uri(URI.create(resolvedBaseUrl() + "/api/trips/" + tripId + "/preferences"))
                     .header("Content-Type", "application/json")
                     .timeout(Duration.ofSeconds(4))
                     .POST(HttpRequest.BodyPublishers.ofString(jsonPayload))
@@ -82,7 +85,7 @@ public class PreferenceService {
             }
         } catch (Exception e) {
             System.err.println("MVP-08 Save failed: " + e.getMessage());
-            return new SaveResult(false, "Failed to connect to Spring Boot backend at " + baseUrl + ". Ensure the backend is running.");
+            return new SaveResult(false, "Failed to connect to Spring Boot backend at " + resolvedBaseUrl() + ". Ensure the backend is running.");
         }
     }
 
@@ -99,7 +102,7 @@ public class PreferenceService {
         Long targetUserId = userId != null ? userId : 1L;
 
         try {
-            URI requestUri = URI.create(baseUrl + "/api/trips/" + targetTripId + "/preferences?userId=" + targetUserId);
+            URI requestUri = URI.create(resolvedBaseUrl() + "/api/trips/" + targetTripId + "/preferences?userId=" + targetUserId);
             System.out.println("MVP-08 Sending GET " + requestUri);
 
             HttpRequest httpRequest = HttpRequest.newBuilder()
@@ -127,7 +130,7 @@ public class PreferenceService {
             }
         } catch (Exception e) {
             System.err.println("MVP-08 Load failed: " + e.getMessage());
-            return new LoadResult(false, "Failed to connect to Spring Boot backend at " + baseUrl + ". Ensure the backend is running.", null);
+            return new LoadResult(false, "Failed to connect to Spring Boot backend at " + resolvedBaseUrl() + ". Ensure the backend is running.", null);
         }
     }
 

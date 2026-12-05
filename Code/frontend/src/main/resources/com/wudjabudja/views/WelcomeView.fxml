@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.wudjabudja.controllers.WelcomeController"
+           prefWidth="960.0"
+           prefHeight="640.0"
+           styleClass="welcome-canvas">
+
+    <BorderPane maxWidth="880.0" maxHeight="620.0">
+        <padding><Insets top="26.0" right="36.0" bottom="26.0" left="36.0" /></padding>
+
+        <!-- Top Bar: Brand Lockup & Interactive Step Pills -->
+        <top>
+            <HBox alignment="CENTER_LEFT" spacing="12.0">
+                <BorderPane.margin><Insets bottom="12.0" /></BorderPane.margin>
+                <HBox alignment="CENTER_LEFT" spacing="11.0">
+                    <StackPane fx:id="brandLogoBadge" styleClass="welcome-brand-badge" />
+                    <Label text="WudjaBudja" styleClass="welcome-brand-title" />
+                </HBox>
+
+                <Region HBox.hgrow="ALWAYS" />
+
+                <HBox alignment="CENTER_RIGHT" spacing="7.0">
+                    <Button fx:id="stepPill0" text="1. Overview" onAction="#handleStepPill0" styleClass="welcome-step-pill-active" />
+                    <Button fx:id="stepPill1" text="2. Plan &amp; Quiz" onAction="#handleStepPill1" styleClass="welcome-step-pill" />
+                    <Button fx:id="stepPill2" text="3. AI &amp; Voting" onAction="#handleStepPill2" styleClass="welcome-step-pill" />
+                    <Button fx:id="stepPill3" text="4. Gemini Key" onAction="#handleStepPill3" styleClass="welcome-step-pill" />
+                </HBox>
+            </HBox>
+        </top>
+
+        <!-- Center: Multi-Page Tutorial & Final Gemini API Key Prompt -->
+        <center>
+            <StackPane fx:id="pageContainer" alignment="CENTER">
+
+                <!-- PAGE 1: Welcome & High-Level Journey -->
+                <VBox fx:id="page0" alignment="CENTER" spacing="22.0" maxWidth="810.0" maxHeight="-Infinity">
+                    <VBox alignment="CENTER" spacing="10.0" maxWidth="660.0">
+                        <Label text="HOW IT WORKS · OVERVIEW" styleClass="badge, badge-hero-teal" />
+                        <Label text="Group trips, planned without the chaos."
+                               styleClass="welcome-headline" wrapText="true" textAlignment="CENTER" minHeight="-Infinity" />
+                        <Label text="Jump right in with no sign-in required. WudjaBudja turns everyone's schedules, radii, and budgets into AI-curated days and fair group consensus."
+                               styleClass="welcome-subtitle" wrapText="true" textAlignment="CENTER" minHeight="-Infinity" />
+                    </VBox>
+
+                    <HBox alignment="CENTER" spacing="12.0" maxWidth="808.0">
+                        <VBox spacing="9.0" HBox.hgrow="ALWAYS" prefWidth="190.0" styleClass="welcome-feature-card">
+                            <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                <StackPane fx:id="p0Icon1" styleClass="welcome-feature-icon" />
+                                <Region HBox.hgrow="ALWAYS" />
+                                <Label text="01" styleClass="welcome-step-num" />
+                            </HBox>
+                            <Label text="Plan &amp; Invite" styleClass="welcome-feature-title" wrapText="true" />
+                            <Label text="Set your destination, dates, and budget — then add your crew."
+                                   styleClass="welcome-feature-desc" wrapText="true" minHeight="-Infinity" />
+                        </VBox>
+
+                        <VBox spacing="9.0" HBox.hgrow="ALWAYS" prefWidth="190.0" styleClass="welcome-feature-card">
+                            <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                <StackPane fx:id="p0Icon2" styleClass="welcome-feature-icon" />
+                                <Region HBox.hgrow="ALWAYS" />
+                                <Label text="02" styleClass="welcome-step-num" />
+                            </HBox>
+                            <Label text="6-Step Quiz" styleClass="welcome-feature-title" wrapText="true" />
+                            <Label text="Capture each traveler's wake time, radius, comfort, and budget."
+                                   styleClass="welcome-feature-desc" wrapText="true" minHeight="-Infinity" />
+                        </VBox>
+
+                        <VBox spacing="9.0" HBox.hgrow="ALWAYS" prefWidth="190.0" styleClass="welcome-feature-card">
+                            <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                <StackPane fx:id="p0Icon3" styleClass="welcome-feature-icon" />
+                                <Region HBox.hgrow="ALWAYS" />
+                                <Label text="03" styleClass="welcome-step-num" />
+                            </HBox>
+                            <Label text="AI &amp; Voting" styleClass="welcome-feature-title" wrapText="true" />
+                            <Label text="Generate 3 AI picks per time block and vote with Borda Count."
+                                   styleClass="welcome-feature-desc" wrapText="true" minHeight="-Infinity" />
+                        </VBox>
+
+                        <VBox spacing="9.0" HBox.hgrow="ALWAYS" prefWidth="190.0" styleClass="welcome-feature-card">
+                            <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                <StackPane fx:id="p0Icon4" styleClass="welcome-feature-icon" />
+                                <Region HBox.hgrow="ALWAYS" />
+                                <Label text="04" styleClass="welcome-step-num" />
+                            </HBox>
+                            <Label text="Trip Briefing" styleClass="welcome-feature-title" wrapText="true" />
+                            <Label text="Unlock local customs, phrases, packing list, and souvenir tips."
+                                   styleClass="welcome-feature-desc" wrapText="true" minHeight="-Infinity" />
+                        </VBox>
+                    </HBox>
+                </VBox>
+
+                <!-- PAGE 2: Plan a Trip, Shared Roster & 6-Step Preferences Quiz -->
+                <VBox fx:id="page1" alignment="CENTER" spacing="20.0" maxWidth="810.0" maxHeight="-Infinity"
+                      visible="false" managed="false">
+                    <VBox alignment="CENTER" spacing="10.0" maxWidth="660.0">
+                        <Label text="HOW IT WORKS · PART 1 OF 2" styleClass="badge, badge-hero-teal" />
+                        <Label text="Set up your trip &amp; capture every traveler's style."
+                               styleClass="welcome-headline" wrapText="true" textAlignment="CENTER" minHeight="-Infinity" />
+                        <Label text="Start with the basics, add everyone joining the trip, and let each person share what makes a great day for them."
+                               styleClass="welcome-subtitle" wrapText="true" textAlignment="CENTER" minHeight="-Infinity" />
+                    </VBox>
+
+                    <HBox alignment="CENTER" spacing="14.0" maxWidth="808.0">
+                        <VBox spacing="10.0" HBox.hgrow="ALWAYS" prefWidth="255.0" styleClass="welcome-feature-card">
+                            <StackPane fx:id="p1Icon1" styleClass="welcome-feature-icon" />
+                            <Label text="Plan a Trip" styleClass="welcome-feature-title" wrapText="true" />
+                            <Label text="Choose your destination, travel dates (up to 7 days), trip type, and total budget. Switch between saved trips anytime."
+                                   styleClass="welcome-feature-desc" wrapText="true" minHeight="-Infinity" />
+                        </VBox>
+
+                        <VBox spacing="10.0" HBox.hgrow="ALWAYS" prefWidth="255.0" styleClass="welcome-feature-card">
+                            <StackPane fx:id="p1Icon2" styleClass="welcome-feature-icon" />
+                            <Label text="Shared Trip Roster" styleClass="welcome-feature-title" wrapText="true" />
+                            <Label text="Add friends by email on the Shared Trip screen and see at a glance who has finished their preference quiz."
+                                   styleClass="welcome-feature-desc" wrapText="true" minHeight="-Infinity" />
+                        </VBox>
+
+                        <VBox spacing="10.0" HBox.hgrow="ALWAYS" prefWidth="255.0" styleClass="welcome-feature-card">
+                            <StackPane fx:id="p1Icon3" styleClass="welcome-feature-icon" />
+                            <Label text="6-Step Preferences Quiz" styleClass="welcome-feature-title" wrapText="true" />
+                            <Label text="Pick wake-up time, exploration radius, travel comfort, category budgets, per-block caps, and favorite activity vibes."
+                                   styleClass="welcome-feature-desc" wrapText="true" minHeight="-Infinity" />
+                        </VBox>
+                    </HBox>
+
+                    <HBox alignment="CENTER_LEFT" spacing="10.0" maxWidth="808.0" styleClass="welcome-tip-strip">
+                        <StackPane fx:id="p1TipIcon" />
+                        <Label text="Tip: Use the traveler switcher inside the Preferences Quiz or Group Voting screens to enter responses for anyone in your group."
+                               styleClass="welcome-tip-text" wrapText="true" minHeight="-Infinity" />
+                    </HBox>
+                </VBox>
+
+                <!-- PAGE 3: AI Itineraries, Borda Voting & Pre-Trip Briefing -->
+                <VBox fx:id="page2" alignment="CENTER" spacing="20.0" maxWidth="810.0" maxHeight="-Infinity"
+                      visible="false" managed="false">
+                    <VBox alignment="CENTER" spacing="10.0" maxWidth="660.0">
+                        <Label text="HOW IT WORKS · PART 2 OF 2" styleClass="badge, badge-hero-teal" />
+                        <Label text="AI-curated days, fair voting &amp; departure prep."
+                               styleClass="welcome-headline" wrapText="true" textAlignment="CENTER" minHeight="-Infinity" />
+                        <Label text="Gemini turns your group's combined constraints into concrete options — then everyone votes fairly to lock in the winning plan."
+                               styleClass="welcome-subtitle" wrapText="true" textAlignment="CENTER" minHeight="-Infinity" />
+                    </VBox>
+
+                    <HBox alignment="CENTER" spacing="14.0" maxWidth="808.0">
+                        <VBox spacing="10.0" HBox.hgrow="ALWAYS" prefWidth="255.0" styleClass="welcome-feature-card">
+                            <StackPane fx:id="p2Icon1" styleClass="welcome-feature-icon" />
+                            <Label text="3 AI Options Per Block" styleClass="welcome-feature-title" wrapText="true" />
+                            <Label text="Get Morning, Afternoon, and Evening choices tailored to your crew — with smart subgroup splits when schedules or budgets differ."
+                                   styleClass="welcome-feature-desc" wrapText="true" minHeight="-Infinity" />
+                        </VBox>
+
+                        <VBox spacing="10.0" HBox.hgrow="ALWAYS" prefWidth="255.0" styleClass="welcome-feature-card">
+                            <StackPane fx:id="p2Icon2" styleClass="welcome-feature-icon" />
+                            <Label text="Borda Count Group Voting" styleClass="welcome-feature-title" wrapText="true" />
+                            <Label text="Rank choices (1st = 3pt · 2nd = 2pt · 3rd = 1pt). Highest score wins with lowest-cost tie-breaking and a consensus budget roll-up."
+                                   styleClass="welcome-feature-desc" wrapText="true" minHeight="-Infinity" />
+                        </VBox>
+
+                        <VBox spacing="10.0" HBox.hgrow="ALWAYS" prefWidth="255.0" styleClass="welcome-feature-card">
+                            <StackPane fx:id="p2Icon3" styleClass="welcome-feature-icon" />
+                            <Label text="Pre-Trip Briefing" styleClass="welcome-feature-title" wrapText="true" />
+                            <Label text="Generate weather and crowd advisories, cultural customs, essential local phrases, an interactive packing checklist, and souvenir ideas."
+                                   styleClass="welcome-feature-desc" wrapText="true" minHeight="-Infinity" />
+                        </VBox>
+                    </HBox>
+
+                    <HBox alignment="CENTER_LEFT" spacing="10.0" maxWidth="808.0" styleClass="welcome-tip-strip">
+                        <StackPane fx:id="p2TipIcon" />
+                        <Label text="Tip: Filter itineraries by category, traveler, or price — and toggle Winning Consensus Only once group voting is complete."
+                               styleClass="welcome-tip-text" wrapText="true" minHeight="-Infinity" />
+                    </HBox>
+                </VBox>
+
+                <!-- PAGE 4: Final Step — Enter Gemini API Key -->
+                <VBox fx:id="page3" alignment="CENTER" spacing="20.0" maxWidth="680.0" maxHeight="-Infinity"
+                      visible="false" managed="false">
+                    <VBox alignment="CENTER" spacing="10.0" maxWidth="640.0">
+                        <Label text="FINAL STEP · AI CONFIGURATION" styleClass="badge, badge-hero-teal" />
+                        <Label text="Connect your Gemini API key."
+                               styleClass="welcome-headline" wrapText="true" textAlignment="CENTER" minHeight="-Infinity" />
+                        <Label text="Paste your personal Google Gemini API key below to generate AI itineraries and trip briefings. Your key stays private on this device."
+                               styleClass="welcome-subtitle" wrapText="true" textAlignment="CENTER" minHeight="-Infinity" />
+                    </VBox>
+
+                    <VBox spacing="16.0" maxWidth="620.0" styleClass="welcome-apikey-card">
+                        <HBox alignment="CENTER_LEFT" spacing="12.0">
+                            <StackPane fx:id="p3KeyIcon" styleClass="welcome-feature-icon" />
+                            <VBox spacing="2.0">
+                                <Label text="Google Gemini API Key" styleClass="welcome-field-label" />
+                                <Label text="Stored locally in ~/.wudjabudja/settings.properties (never shared)" styleClass="welcome-field-hint" />
+                            </VBox>
+                        </HBox>
+
+                        <HBox alignment="CENTER_LEFT" spacing="10.0">
+                            <StackPane HBox.hgrow="ALWAYS">
+                                <PasswordField fx:id="apiKeyMaskedField" promptText="AIza..." maxWidth="Infinity"
+                                               onAction="#handlePrimaryAction" />
+                                <TextField fx:id="apiKeyVisibleField" promptText="AIza..." maxWidth="Infinity"
+                                           visible="false" managed="false" onAction="#handlePrimaryAction" />
+                            </StackPane>
+                            <Button fx:id="toggleKeyVisibilityBtn" text="Show" minWidth="74.0"
+                                    onAction="#handleToggleKeyVisibility" styleClass="btn-hero-glass" />
+                        </HBox>
+
+                        <Label fx:id="apiKeyStatusLabel" wrapText="true" maxWidth="Infinity" minHeight="-Infinity" />
+
+                        <Label text="Need a key? Create one at aistudio.google.com/apikey. You can update or clear your key anytime from &quot;Gemini API Key&quot; in the sidebar."
+                               styleClass="welcome-field-hint" wrapText="true" minHeight="-Infinity" />
+                    </VBox>
+                </VBox>
+
+            </StackPane>
+        </center>
+
+        <!-- Bottom Navigation Bar: Back · Progress Dots · Skip / Next / Finish -->
+        <bottom>
+            <HBox alignment="CENTER_LEFT" spacing="12.0">
+                <BorderPane.margin><Insets top="14.0" /></BorderPane.margin>
+
+                <Button fx:id="backBtn" text="Back" onAction="#handleBack" styleClass="btn-hero-glass" />
+
+                <Region HBox.hgrow="ALWAYS" />
+
+                <HBox alignment="CENTER" spacing="8.0">
+                    <Button fx:id="dot0" onAction="#handleStepPill0" styleClass="welcome-dot-active" />
+                    <Button fx:id="dot1" onAction="#handleStepPill1" styleClass="welcome-dot" />
+                    <Button fx:id="dot2" onAction="#handleStepPill2" styleClass="welcome-dot" />
+                    <Button fx:id="dot3" onAction="#handleStepPill3" styleClass="welcome-dot" />
+                </HBox>
+
+                <Region HBox.hgrow="ALWAYS" />
+
+                <HBox alignment="CENTER_RIGHT" spacing="10.0">
+                    <Button fx:id="secondaryActionBtn" text="Skip to API Key"
+                            onAction="#handleSecondaryAction" styleClass="welcome-ghost-btn" />
+                    <Button fx:id="primaryActionBtn" text="Next"
+                            onAction="#handlePrimaryAction" defaultButton="true" styleClass="welcome-cta-btn" />
+                </HBox>
+            </HBox>
+        </bottom>
+    </BorderPane>
+
+</StackPane>

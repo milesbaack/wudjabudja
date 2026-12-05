@@ -25,10 +25,10 @@ public final class UiTheme {
 
     public static final String STYLESHEET_PATH = "/com/wudjabudja/styles/theme.css";
 
-    public static final double AUTH_WIDTH = 960.0;
-    public static final double AUTH_HEIGHT = 640.0;
-    public static final double AUTH_MIN_WIDTH = 820.0;
-    public static final double AUTH_MIN_HEIGHT = 580.0;
+    public static final double WELCOME_WIDTH = 960.0;
+    public static final double WELCOME_HEIGHT = 640.0;
+    public static final double WELCOME_MIN_WIDTH = 820.0;
+    public static final double WELCOME_MIN_HEIGHT = 580.0;
 
     public static final double MAIN_WIDTH = 1240.0;
     public static final double MAIN_HEIGHT = 800.0;
@@ -85,14 +85,14 @@ public final class UiTheme {
     }
 
     /**
-     * Configures the Stage for an authentication view (Login / Register).
+     * Configures the Stage for the Welcome home screen.
      */
-    public static void showAuthScene(Stage stage, Parent root, String title) {
-        Scene scene = new Scene(root, AUTH_WIDTH, AUTH_HEIGHT);
+    public static void showWelcomeScene(Stage stage, Parent root, String title) {
+        Scene scene = new Scene(root, WELCOME_WIDTH, WELCOME_HEIGHT);
         apply(scene);
         stage.setTitle(title);
-        stage.setMinWidth(AUTH_MIN_WIDTH);
-        stage.setMinHeight(AUTH_MIN_HEIGHT);
+        stage.setMinWidth(WELCOME_MIN_WIDTH);
+        stage.setMinHeight(WELCOME_MIN_HEIGHT);
         stage.setScene(scene);
         stage.centerOnScreen();
         stage.show();

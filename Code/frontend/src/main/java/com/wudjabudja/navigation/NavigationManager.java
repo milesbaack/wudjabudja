@@ -90,17 +90,15 @@ public class NavigationManager {
     }
 
     /**
-     * Replaces the entire stage's scene (e.g. during Login -> Main Shell or Logout).
+     * Replaces the entire stage's scene (e.g. Welcome -> Main Shell or Main Shell -> Welcome Home).
      */
     public void switchScene(Stage stage, String fxmlPath) {
         try {
             Parent root = FXMLLoader.load(getClass().getResource(fxmlPath));
             if (fxmlPath.contains("MainView.fxml")) {
                 UiTheme.showMainScene(stage, root, "WudjaBudja — Group Travel Planner");
-            } else if (fxmlPath.contains("RegisterView.fxml")) {
-                UiTheme.showAuthScene(stage, root, "WudjaBudja — Create Account");
             } else {
-                UiTheme.showAuthScene(stage, root, "WudjaBudja — Sign In");
+                UiTheme.showWelcomeScene(stage, root, "WudjaBudja — Welcome");
             }
         } catch (IOException e) {
             System.err.println("NavigationManager: Failed to load scene from " + fxmlPath);

@@ -117,7 +117,11 @@ public class DashboardController implements Initializable {
 
     private void updateGreeting() {
         Participant active = AppSession.getActiveTraveler();
-        greetingLabel.setText("Welcome back, " + active.shortName());
+        if (active == null || AppSession.DEFAULT_NAME.equals(active.shortName())) {
+            greetingLabel.setText("Welcome back!");
+        } else {
+            greetingLabel.setText("Welcome back, " + active.shortName());
+        }
     }
 
     private record DashboardSnapshot(

@@ -2,8 +2,9 @@ package com.wudjabudja.controllers;
 
 import com.wudjabudja.models.Trip;
 import com.wudjabudja.navigation.NavigationManager;
-import com.wudjabudja.services.PreferenceService;
 import com.wudjabudja.session.AppSession;
+import com.wudjabudja.storage.LocalAppSettings;
+import com.wudjabudja.ui.ApiKeyDialog;
 import com.wudjabudja.ui.Icons;
 import com.wudjabudja.ui.UiTheme;
 import javafx.event.ActionEvent;
@@ -45,10 +46,8 @@ public class MainController implements Initializable {
     @FXML private Button navVotingBtn;
     @FXML private Button navBriefingBtn;
 
-    @FXML private Label sidebarAvatarLabel;
-    @FXML private Label sidebarUserNameLabel;
-    @FXML private Label sidebarUserEmailLabel;
-    @FXML private Button logoutBtn;
+    @FXML private Button apiKeyBtn;
+    @FXML private Button welcomeHomeBtn;
 
     private final Map<Button, String> navIconPaths = new LinkedHashMap<>();
     private List<Button> tripScopedButtons;
@@ -62,19 +61,9 @@ public class MainController implements Initializable {
             brandLogoBadge.getChildren().setAll(Icons.create(Icons.COMPASS, 20, "#FFFFFF"));
         }
 
-        String userName = AppSession.getLoggedInName();
-        String userEmail = AppSession.getLoggedInEmail();
-        if (sidebarUserNameLabel != null) {
-            sidebarUserNameLabel.setText(userName);
-        }
-        if (sidebarUserEmailLabel != null) {
-            sidebarUserEmailLabel.setText(userEmail);
-        }
-        if (sidebarAvatarLabel != null) {
-            sidebarAvatarLabel.setText(UiTheme.initials(userName != null && !userName.isBlank() ? userName : userEmail));
-        }
-        if (logoutBtn != null) {
-            logoutBtn.setGraphic(Icons.create(Icons.LOGOUT, 15, "#F87171"));
+        refreshApiKeyButton();
+        if (welcomeHomeBtn != null) {
+            welcomeHomeBtn.setGraphic(Icons.create(Icons.HOME, 15, "#94A3B8"));
         }
 
         navIconPaths.put(navTripSetupBtn, Icons.COMPASS);
@@ -98,13 +87,17 @@ public class MainController implements Initializable {
         String initialView = NavigationManager.getInstance().getInitialViewPath();
         if (initialView != null) {
             NavigationManager.getInstance().setInitialViewPath(null);
-            if ("/com/wudjabudja/views/PreferenceView.fxml".equals(initialView)) {
+            if ("/com/wudjabudja/views/DashboardView.fxml".equals(initialView)) {
+                showDashboard(null);
+            } else if ("/com/wudjabudja/views/TripSetupView.fxml".equals(initialView)) {
+                showTripSetup(null);
+            } else if ("/com/wudjabudja/views/PreferenceView.fxml".equals(initialView)) {
                 showPreferences(null);
             } else {
                 loadCenterView(initialView);
             }
         } else {
-            showTripSetup(null);
+            showDashboard(null);
         }
     }
 
@@ -206,11 +199,24 @@ public class MainController implements Initializable {
     }
 
     @FXML
-    public void handleLogout(ActionEvent event) {
-        AppSession.clear();
-        PreferenceService.setCurrentPreferences(null);
+    public void handleApiKeySettings(ActionEvent event) {
         Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-        NavigationManager.getInstance().switchScene(stage, "/com/wudjabudja/views/LoginView.fxml");
+        if (ApiKeyDialog.show(stage)) {
+            refreshApiKeyButton();
+        }
+    }
+
+    private void refreshApiKeyButton() {
+        if (apiKeyBtn == null) return;
+        boolean hasKey = LocalAppSettings.hasGeminiApiKey();
+        apiKeyBtn.setText(hasKey ? "Gemini API Key · Set" : "Gemini API Key");
+        apiKeyBtn.setGraphic(Icons.create(Icons.KEY, 15, hasKey ? "#2DD4BF" : "#94A3B8"));
+    }
+
+    @FXML
+    public void handleShowWelcome(ActionEvent event) {
+        Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+        NavigationManager.getInstance().switchScene(stage, "/com/wudjabudja/views/WelcomeView.fxml");
     }
 
     /**

@@ -34,9 +34,11 @@ public class ItineraryController {
     // Each step throws a clear error on its own: 404 no trip, 400 no preferences, 502/504 Gemini trouble.
     // No database transaction is held open while we wait on Gemini; only the save step is transactional.
     @PostMapping("/{tripId}/itinerary")
-    public ItineraryResponse generateItinerary(@PathVariable Long tripId) {
+    public ItineraryResponse generateItinerary(
+            @PathVariable Long tripId,
+            @RequestHeader(value = "X-Gemini-Api-Key", required = false) String apiKey) {
         TripContext context = tripContextService.build(tripId);
-        Itinerary itinerary = geminiService.generateItinerary(context);
+        Itinerary itinerary = geminiService.generateItinerary(context, apiKey);
         return itineraryStore.replaceForTrip(tripId, itinerary);
     }
 

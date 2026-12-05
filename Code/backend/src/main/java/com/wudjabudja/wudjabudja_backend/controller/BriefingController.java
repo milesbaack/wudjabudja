@@ -34,9 +34,11 @@ public class BriefingController {
     // POST /api/trips/5/briefing -> calls Gemini with briefing_system.txt + briefing_schema.json,
     // saves the result into trips.briefing_data JSONB, and returns it.
     @PostMapping("/{tripId}/briefing")
-    public TripBriefing generateBriefing(@PathVariable Long tripId) {
+    public TripBriefing generateBriefing(
+            @PathVariable Long tripId,
+            @RequestHeader(value = "X-Gemini-Api-Key", required = false) String apiKey) {
         TripContext context = tripContextService.buildForBriefing(tripId);
-        TripBriefing briefing = geminiService.generateBriefing(context);
+        TripBriefing briefing = geminiService.generateBriefing(context, apiKey);
         Trip trip = tripService.get(tripId);
         trip.setBriefingData(briefing);
         tripRepository.save(trip);

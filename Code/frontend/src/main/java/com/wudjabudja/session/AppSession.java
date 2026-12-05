@@ -10,8 +10,8 @@ import com.wudjabudja.models.Trip;
 public final class AppSession {
 
     public static final long USER_ID = 1L;
-    public static final String DEFAULT_EMAIL = "miles@example.com";
-    public static final String DEFAULT_NAME = "Miles Baack";
+    public static final String DEFAULT_EMAIL = "leader@wudjabudja.local";
+    public static final String DEFAULT_NAME = "Trip Leader";
 
     private static String loggedInEmail = DEFAULT_EMAIL;
     private static String loggedInName = DEFAULT_NAME;

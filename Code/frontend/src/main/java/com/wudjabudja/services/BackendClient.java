@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.wudjabudja.storage.LocalAppSettings;
 
 import java.io.IOException;
 import java.net.ConnectException;
@@ -23,7 +24,20 @@ import java.time.Duration;
  */
 public class BackendClient {
 
-    public static final String BASE_URL = "http://localhost:8080";
+    public static final String DEFAULT_BASE_URL = "http://localhost:8080";
+    public static final String GEMINI_API_KEY_HEADER = "X-Gemini-Api-Key";
+
+    private static volatile String baseUrl = DEFAULT_BASE_URL;
+
+    public static String getBaseUrl() {
+        return baseUrl;
+    }
+
+    public static void setBaseUrl(String newBaseUrl) {
+        if (newBaseUrl != null && !newBaseUrl.isBlank()) {
+            baseUrl = newBaseUrl.endsWith("/") ? newBaseUrl.substring(0, newBaseUrl.length() - 1) : newBaseUrl;
+        }
+    }
 
     private static final HttpClient HTTP = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(3))
@@ -54,17 +68,23 @@ public class BackendClient {
     }
 
     private <T> ApiResult<T> send(HttpRequest.Builder builder, String path, Duration timeout, TypeReference<T> type) {
-        HttpRequest request = builder
-                .uri(URI.create(BASE_URL + path))
+        String resolvedBaseUrl = getBaseUrl();
+        builder.uri(URI.create(resolvedBaseUrl + path))
                 .header("Accept", "application/json")
-                .timeout(timeout)
-                .build();
+                .timeout(timeout);
+
+        String geminiApiKey = LocalAppSettings.getGeminiApiKey();
+        if (geminiApiKey != null) {
+            builder.header(GEMINI_API_KEY_HEADER, geminiApiKey);
+        }
+
+        HttpRequest request = builder.build();
 
         HttpResponse<String> response;
         try {
             response = HTTP.send(request, HttpResponse.BodyHandlers.ofString());
         } catch (ConnectException | HttpConnectTimeoutException e) {
-            return ApiResult.fail(0, "Can't reach the backend at " + BASE_URL + ". Is it running? "
+            return ApiResult.fail(0, "Can't reach the backend at " + resolvedBaseUrl + ". Is it running? "
                     + "(In Code/backend: sh mvnw spring-boot:run)");
         } catch (HttpTimeoutException e) {
             return ApiResult.fail(0, "The backend didn't answer within " + describe(timeout) + ".");

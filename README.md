@@ -110,7 +110,27 @@ AI output is treated as untrusted until it passes these checks in `GeminiService
 
 ## Run it locally (Mac)
 
-The Sprint 3 flow: log in with anything → **Plan a Trip** (destination, dates, trip type, budget) → **Shared Trip** (add travelers by email & fill out each traveler's preferences quiz on one laptop) → **Generate Group Options** → **Group Voting** (Borda Count ranked-choice voting with lowest-cost tie-breaker) → **Trip Briefing**. Trips, participants, quiz answers, itineraries, votes, and briefings live in Postgres, so they survive restarts.
+The Final Sprint flow: first-time **How It Works** tutorial + **Gemini API Key** setup (no sign-in required) → **Plan a Trip** (destination, dates, trip type, budget) → **Shared Trip** (add travelers by email & fill out each traveler's preferences quiz on one laptop) → **Generate Group Options** → **Group Voting** (Borda Count ranked-choice voting with lowest-cost tie-breaker) → **Trip Briefing**.
+
+### Quick Start: All-in-One Standalone JAR (No Postgres Required)
+
+Build one self-contained executable JAR that bundles the JavaFX UI, embedded Spring Boot backend, and a persistent local H2 database (`~/.wudjabudja/data/`):
+
+```sh
+# Build the all-in-one JAR (from the repo root)
+mvn -f Code/pom.xml package -Dtest=StandaloneBackendH2Test -Dsurefire.failIfNoSpecifiedTests=false
+
+# Run the entire app with a single command (Java 17+ required)
+java -jar Code/standalone/target/WudjaBudja.jar
+```
+
+On first launch, follow the 4-page **How It Works** tour and paste your [Google AI Studio Gemini API key](https://aistudio.google.com/apikey) on Page 4 (saved locally in `~/.wudjabudja/settings.properties` and editable anytime via **Gemini API Key** in the sidebar). Pass `-Dwudjabudja.showWelcome=true` to replay the first-time tutorial on launch.
+
+---
+
+### Developer Mode (PostgreSQL + Separate Backend & Frontend)
+
+If you prefer running against local PostgreSQL with separate backend and frontend processes:
 
 ### Prerequisites
 

@@ -44,8 +44,11 @@ public final class Icons {
             "M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z "
             + "M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z";
 
-    public static final String LOGOUT =
-            "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9";
+    public static final String HOME =
+            "M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z";
+
+    public static final String KEY =
+            "M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4";
 
     public static final String SPARKLES =
             "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z "

@@ -81,20 +81,12 @@
                 <VBox.margin><Insets top="6.0" bottom="6.0" /></VBox.margin>
             </Region>
 
-            <!-- User Profile Card -->
-            <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="sidebar-user-card">
-                <StackPane styleClass="sidebar-avatar">
-                    <Label fx:id="sidebarAvatarLabel" text="MB" styleClass="sidebar-avatar-text" />
-                </StackPane>
-                <VBox spacing="1.0" HBox.hgrow="ALWAYS">
-                    <Label fx:id="sidebarUserNameLabel" text="Miles Baack" styleClass="sidebar-user-name" />
-                    <Label fx:id="sidebarUserEmailLabel" text="miles@example.com" styleClass="sidebar-user-email" />
-                </VBox>
-            </HBox>
+            <!-- Utility Actions -->
+            <Button fx:id="apiKeyBtn" text="Gemini API Key"
+                    maxWidth="Infinity" onAction="#handleApiKeySettings" styleClass="sidebar-home-btn" />
 
-            <!-- Logout Action -->
-            <Button fx:id="logoutBtn" text="Sign Out"
-                    maxWidth="Infinity" onAction="#handleLogout" styleClass="logout-btn" />
+            <Button fx:id="welcomeHomeBtn" text="How It Works"
+                    maxWidth="Infinity" onAction="#handleShowWelcome" styleClass="sidebar-home-btn" />
         </VBox>
     </left>
 

@@ -338,45 +338,10 @@
     -fx-opacity: 0.85;
 }
 
-.sidebar-user-card {
-    -fx-background-color: -wb-sidebar-card;
-    -fx-background-radius: 10px;
-    -fx-border-color: -wb-sidebar-border;
-    -fx-border-radius: 10px;
-    -fx-padding: 10 12 10 12;
-}
-
-.sidebar-avatar {
-    -fx-background-color: linear-gradient(to bottom right, #0D9488, #0284C7);
-    -fx-background-radius: 999px;
-    -fx-min-width: 34px;
-    -fx-min-height: 34px;
-    -fx-max-width: 34px;
-    -fx-max-height: 34px;
-    -fx-alignment: center;
-}
-
-.sidebar-avatar-text {
-    -fx-text-fill: #FFFFFF;
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
-}
-
-.sidebar-user-name {
-    -fx-text-fill: #F1F5F9;
-    -fx-font-size: 12.5px;
-    -fx-font-weight: bold;
-}
-
-.sidebar-user-email {
-    -fx-text-fill: #94A3B8;
-    -fx-font-size: 11px;
-}
-
-.logout-btn {
+.sidebar-home-btn {
     -fx-background-color: transparent;
     -fx-background-radius: 8px;
-    -fx-text-fill: #F87171;
+    -fx-text-fill: #94A3B8;
     -fx-font-size: 13px;
     -fx-font-weight: bold;
     -fx-alignment: CENTER_LEFT;
@@ -385,65 +350,266 @@
     -fx-cursor: hand;
 }
 
-.logout-btn:hover {
-    -fx-background-color: rgba(239, 68, 68, 0.14);
-    -fx-text-fill: #FCA5A5;
+.sidebar-home-btn:hover {
+    -fx-background-color: -wb-sidebar-hover;
+    -fx-text-fill: #E2E8F0;
 }
 
 /* ==========================================================================
-   Authentication Split Shell (LoginView & RegisterView)
+   First-Time Onboarding Tutorial & API Key Setup (WelcomeView)
    ========================================================================== */
 
-.auth-brand-pane {
+.welcome-canvas {
     -fx-background-color: linear-gradient(to bottom right, #0B1220, #0F2537, #0D3B3E);
-    -fx-padding: 44 42 44 42;
 }
 
-.auth-form-pane {
-    -fx-background-color: -wb-canvas;
-    -fx-padding: 36 44 36 44;
-}
-
-.auth-card {
-    -fx-background-color: -wb-surface;
-    -fx-background-radius: 16px;
-    -fx-border-color: -wb-border;
-    -fx-border-radius: 16px;
-    -fx-padding: 34 34 30 34;
-    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.08), 24, 0, 0, 8);
-}
-
-.auth-feature-row {
-    -fx-background-color: rgba(255, 255, 255, 0.06);
+.welcome-brand-badge {
+    -fx-background-color: linear-gradient(to bottom right, #14B8A6, #0284C7);
     -fx-background-radius: 12px;
-    -fx-border-color: rgba(255, 255, 255, 0.09);
-    -fx-border-radius: 12px;
-    -fx-padding: 12 14 12 14;
+    -fx-min-width: 40px;
+    -fx-min-height: 40px;
+    -fx-max-width: 40px;
+    -fx-max-height: 40px;
+    -fx-alignment: center;
+    -fx-effect: dropshadow(gaussian, rgba(20, 184, 166, 0.35), 14, 0, 0, 3);
 }
 
-.auth-feature-title {
+.welcome-brand-title {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.welcome-step-pill {
+    -fx-background-color: rgba(255, 255, 255, 0.06);
+    -fx-background-radius: 999px;
+    -fx-border-color: rgba(255, 255, 255, 0.12);
+    -fx-border-radius: 999px;
+    -fx-border-width: 1px;
+    -fx-text-fill: #94A3B8;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 5 12 5 12;
+    -fx-cursor: hand;
+}
+
+.welcome-step-pill:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.12);
+    -fx-text-fill: #E2E8F0;
+}
+
+.welcome-step-pill-active {
+    -fx-background-color: -wb-teal;
+    -fx-background-radius: 999px;
+    -fx-border-color: #2DD4BF;
+    -fx-border-radius: 999px;
+    -fx-border-width: 1px;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 5 12 5 12;
+    -fx-cursor: hand;
+}
+
+.welcome-step-pill-done {
+    -fx-background-color: rgba(45, 212, 191, 0.16);
+    -fx-background-radius: 999px;
+    -fx-border-color: rgba(45, 212, 191, 0.36);
+    -fx-border-radius: 999px;
+    -fx-border-width: 1px;
+    -fx-text-fill: #5EEAD4;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 5 12 5 12;
+    -fx-cursor: hand;
+}
+
+.welcome-headline {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+}
+
+.welcome-subtitle {
+    -fx-text-fill: #CBD5E1;
+    -fx-font-size: 14.5px;
+    -fx-line-spacing: 3px;
+}
+
+.welcome-feature-card {
+    -fx-background-color: rgba(255, 255, 255, 0.06);
+    -fx-background-radius: 14px;
+    -fx-border-color: rgba(255, 255, 255, 0.11);
+    -fx-border-radius: 14px;
+    -fx-border-width: 1px;
+    -fx-padding: 18 18 18 18;
+}
+
+.welcome-feature-icon {
+    -fx-background-color: rgba(45, 212, 191, 0.14);
+    -fx-background-radius: 10px;
+    -fx-min-width: 38px;
+    -fx-min-height: 38px;
+    -fx-max-width: 38px;
+    -fx-max-height: 38px;
+    -fx-alignment: center;
+}
+
+.welcome-step-num {
+    -fx-background-color: rgba(45, 212, 191, 0.16);
+    -fx-background-radius: 999px;
+    -fx-text-fill: #5EEAD4;
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 3 8 3 8;
+}
+
+.welcome-feature-title {
     -fx-text-fill: #F8FAFC;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.welcome-feature-desc {
+    -fx-text-fill: #94A3B8;
+    -fx-font-size: 12.5px;
+    -fx-line-spacing: 2px;
+}
+
+.welcome-tip-strip {
+    -fx-background-color: rgba(45, 212, 191, 0.09);
+    -fx-background-radius: 11px;
+    -fx-border-color: rgba(45, 212, 191, 0.24);
+    -fx-border-radius: 11px;
+    -fx-border-width: 1px;
+    -fx-padding: 10 16 10 16;
+}
+
+.welcome-tip-text {
+    -fx-text-fill: #CBD5E1;
+    -fx-font-size: 12.5px;
+}
+
+.welcome-apikey-card {
+    -fx-background-color: rgba(255, 255, 255, 0.07);
+    -fx-background-radius: 16px;
+    -fx-border-color: rgba(255, 255, 255, 0.14);
+    -fx-border-radius: 16px;
+    -fx-border-width: 1px;
+    -fx-padding: 24 26 22 26;
+}
+
+.welcome-field-label {
+    -fx-text-fill: #F1F5F9;
     -fx-font-size: 13px;
     -fx-font-weight: bold;
 }
 
-.auth-feature-desc {
+.welcome-field-hint {
     -fx-text-fill: #94A3B8;
     -fx-font-size: 12px;
 }
 
-.auth-link {
-    -fx-text-fill: -wb-teal;
+.welcome-status-success {
+    -fx-background-color: rgba(16, 185, 129, 0.16);
+    -fx-background-radius: 10px;
+    -fx-border-color: rgba(52, 211, 153, 0.35);
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+    -fx-padding: 9 14 9 14;
+    -fx-text-fill: #6EE7B7;
+    -fx-font-size: 12.5px;
     -fx-font-weight: bold;
-    -fx-font-size: 13px;
-    -fx-border-color: transparent;
-    -fx-underline: false;
+}
+
+.welcome-status-error {
+    -fx-background-color: rgba(239, 68, 68, 0.16);
+    -fx-background-radius: 10px;
+    -fx-border-color: rgba(248, 113, 113, 0.40);
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+    -fx-padding: 9 14 9 14;
+    -fx-text-fill: #FCA5A5;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+}
+
+.welcome-status-info {
+    -fx-background-color: rgba(148, 163, 184, 0.12);
+    -fx-background-radius: 10px;
+    -fx-border-color: rgba(148, 163, 184, 0.22);
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+    -fx-padding: 9 14 9 14;
+    -fx-text-fill: #CBD5E1;
+    -fx-font-size: 12px;
+}
+
+.welcome-dot {
+    -fx-background-color: rgba(255, 255, 255, 0.24);
+    -fx-background-radius: 999px;
+    -fx-min-width: 8px;
+    -fx-min-height: 8px;
+    -fx-pref-width: 8px;
+    -fx-pref-height: 8px;
+    -fx-max-width: 8px;
+    -fx-max-height: 8px;
+    -fx-padding: 0;
     -fx-cursor: hand;
 }
 
-.auth-link:hover {
-    -fx-text-fill: -wb-teal-hover;
-    -fx-underline: true;
+.welcome-dot:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.48);
+}
+
+.welcome-dot-active {
+    -fx-background-color: #2DD4BF;
+    -fx-background-radius: 999px;
+    -fx-min-width: 26px;
+    -fx-min-height: 8px;
+    -fx-pref-width: 26px;
+    -fx-pref-height: 8px;
+    -fx-max-width: 26px;
+    -fx-max-height: 8px;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.welcome-ghost-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 10px;
+    -fx-border-color: transparent;
+    -fx-text-fill: #94A3B8;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 14 10 14;
+    -fx-cursor: hand;
+}
+
+.welcome-ghost-btn:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.08);
+    -fx-text-fill: #F1F5F9;
+}
+
+.welcome-cta-btn {
+    -fx-background-color: -wb-teal;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 14.5px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 12px;
+    -fx-padding: 11 26 11 26;
+    -fx-graphic-text-gap: 9px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(13, 148, 136, 0.42), 18, 0, 0, 6);
+}
+
+.welcome-cta-btn:hover {
+    -fx-background-color: #14B8A6;
+    -fx-effect: dropshadow(gaussian, rgba(20, 184, 166, 0.55), 22, 0, 0, 7);
+}
+
+.welcome-cta-btn:pressed {
+    -fx-background-color: -wb-teal-pressed;
 }
 
 /* ==========================================================================
