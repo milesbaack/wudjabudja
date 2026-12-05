@@ -1,42 +1,39 @@
 @startuml
 skinparam componentStyle rectangle
 
-package "Java Client" as Client {
-    component "«Layer»\nUser Interface" as UI #FDECD2
-    component "«Layer»\nClient-side Logic" as Logic #FDECD2
-    component "«Layer»\nCommunicator" as Comm #FDECD2
+package "User's Computer (local)" as Local {
 
-    UI ..> Logic : "<<uses>>"
-    Logic ..> Comm : "<<uses>>"
+    package "JavaFX Client" as Client {
+        component "«Layer»\nUser Interface" as UI #FDECD2
+        component "«Layer»\nClient-side Logic" as Logic #FDECD2
+        component "«Layer»\nCommunicator" as Comm #FDECD2
+        UI ..> Logic : "<<uses>>"
+        Logic ..> Comm : "<<uses>>"
+    }
+
+    package "Local Spring Boot Backend" as Server {
+        component "Service Dispatcher\n(REST controllers)" as Dispatcher #FFFACD
+        component "«Service»\nTripManager" as Trip #F2F2F2
+        component "«Service»\nAIIntegrator\n(TripContextService,\nGeminiService)" as AI #F2F2F2
+        component "Data Service Provider" as Data #FFFACD
+        Dispatcher ..> Trip : "<<uses>>"
+        Dispatcher ..> AI : "<<uses>>"
+        Trip ..> Data : "<<uses>>"
+        AI ..> Data : "<<uses>>"
+    }
+
+    database "Local PostgreSQL" as Store
+    Data ..> Store : "<<reads/writes>>"
 }
 
-package "Java Server" as Server {
-    component "Service Dispatcher" as Dispatcher #FFFACD
-    
-    component "«MicroService»\nAuthManager" as Auth #F2F2F2
-    component "«MicroService»\nTripManager" as Trip #F2F2F2
-    component "«MicroService»\nAIIntegrator" as AI #F2F2F2
-    
-    component "Data Service Provider" as Data #FFFACD
-
-    Dispatcher ..> Auth : "<<uses>>"
-    Dispatcher ..> Trip : "<<uses>>"
-    Dispatcher ..> AI : "<<uses>>"
-
-    Auth ..> Data : "<<uses>>"
-    Trip ..> Data : "<<uses>>"
-    AI ..> Data : "<<uses>>"
+cloud "Google Cloud" as Cloud {
+    component "«Cloud AI Model»\nGemini API\n(gemini-3.6-flash)" as Gemini #D6EAF8
 }
 
-' Force the packages to sit side-by-side
 Client -[hidden]right-> Server
-
-' Clean horizontal interface connection
-interface " " as API
+interface "HTTP\nlocalhost:8080" as API
 Comm -right( API
 API -right- Dispatcher
 
-' Enforce horizontal alignment for the microservices
-Auth -[hidden]right- Trip
-Trip -[hidden]right- AI
+AI ..> Gemini : "HTTPS + API key\n(trip context JSON →\nstructured JSON)"
 @enduml
