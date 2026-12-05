@@ -50,3 +50,16 @@ To resolve discrepancies between `schema.sql`, frontend DTOs (`PreferenceRequest
 * **Working Agreement:** The project adheres to the Sprint Plan division of labor:
   * **Lukas (Storage & Algorithms):** Repositories, JPA entities, database upsert queries, and vote tally algorithms.
   * **George (Backend API Plumber):** Spring Boot REST controllers, request mapping, route security configuration, and service wiring.
+
+---
+
+## Decision 5: Architecture: Local App + Cloud AI Model (logged Dec 4, 2026)
+
+* **Decision:** Drop authentication and peer-to-peer syncing. WudjaBudja runs as a local application (local Spring Boot backend + local PostgreSQL), with executable `.jar` packaging planned (PKG-01). Google Gemini is the only cloud dependency.
+* **Why:** Keeps the MVP runnable on any laptop with no hosted infrastructure, and matches the course direction to document the system as an AI integration with a cloud model.
+* **Supersedes:** The auth, email-invite and cloud-hosting deferrals in Decision 1. Those features are no longer planned for a later sprint.
+* **Effects:**
+  * Removed: AUTH-01 to AUTH-04, TRIP-02, TRIP-03, DEPLOY-01 (cloud DB/hosting), Postgres cloud sync.
+  * `ArchDiagram` updated: `AuthManager` removed, Gemini shown as the one external cloud service.
+  * README Architecture Summary and new "AI Integration (Cloud Model)" section added. README roadmap and `docs/PRODUCT_BACKLOG.md` updated to match.
+  * `SPRINT2_AUTH_GUIDE_LUKAS.md` is kept for the record but is no longer planned work.

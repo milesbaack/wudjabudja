@@ -2,12 +2,12 @@
 
 **Project Purpose:** A unified, AI-powered travel planning tool designed to optimize group trips based on combined interests and budgets, eliminating the stress of designated "group planners."
 
-**Architecture Summary:**
-* **Frontend:** JavaFX (Single-window `BorderPane` with persistent sidebar navigation; Java 11 `HttpClient` + Jackson).
-* **Backend:** Java Spring Boot REST API (`http://localhost:8080`).
-* **Database:** PostgreSQL (Local instance for MVP Sprints 1–3; Supabase/Neon cloud hosting in Sprint 7).
-* **Security:** Spring Security (Permit-all on MVP routes for Sprints 1–3; BCrypt + JWT authentication in Sprint 4).
-* **AI Service:** Google Gemini Flash API (`gemini-3.6-flash`).
+**Architecture Style: Local Application with Cloud AI Model Integration** (details in the README's "AI Integration (Cloud Model)" section)
+* **Frontend:** JavaFX desktop app (single-window `BorderPane` with persistent sidebar navigation; Java `HttpClient` + Jackson).
+* **Backend:** Java Spring Boot REST API running locally (`http://localhost:8080`).
+* **Storage:** Local PostgreSQL. All data stays on the user's machine.
+* **Security:** No real login (authentication removed from scope, Decision 5). The only secret is `GEMINI_API_KEY`, an environment variable on the backend machine.
+* **AI Service (cloud):** Google Gemini Flash API (`gemini-3.6-flash`), the only cloud dependency, called from the backend only.
 
 ---
 
@@ -16,7 +16,7 @@
 The team operates on a **Scaffolding First / Local-First** execution philosophy:
 1. Sprints 1 to 3 focus strictly on connecting the core end-to-end loop: Preference Intake → Backend Aggregation → Gemini Generation → Database Persistence → JavaFX Display → Borda Count Voting.
 2. All components run locally on `localhost:8080` and local PostgreSQL, with seeded initial entities (`user_id = 1`, `trip_id = 1`) to eliminate blockers from uncompleted authentication or cloud services.
-3. Authentication, cloud hosting, email dispatch, and supplementary AI modules are deferred to Sprints 4–7. At the Nov 9 scrum meeting, login/auth, Postgres cloud sync and travel mode (car/plane/train) were deferred, so each later sprint moved back one.
+3. Authentication, cloud hosting, email dispatch, and supplementary AI modules are deferred to Sprints 4–7. At the Nov 9 scrum meeting, login/auth, Postgres cloud sync and travel mode (car/plane/train) were deferred, so each later sprint moved back one. Later, authentication, email invites and cloud hosting were removed from scope entirely (Decision 5 in `decisions-log.md`).
 
 ---
 
@@ -30,12 +30,12 @@ The team operates on a **Scaffolding First / Local-First** execution philosophy:
 | **Itinerary Display** | Must-Have (MVP) | Sprint 1 | JavaFX UI displaying generated options with local filtering/sorting. |
 | **Shared Trips** | Must-Have (MVP) | Sprint 3 | Multi-user support on a single `trip_id` with conflicting preference resolution. |
 | **Democratic Voting (Borda Count)** | Must-Have (MVP) | Sprint 3 | Ranked-choice voting (1st=3pts, 2nd=2pts, 3rd=1pt) with cost-based tie breaking. |
-| **JWT Authentication** | Deferred Core | Sprint 4 | User registration, login, BCrypt password hashing, and token sessions. |
-| **Email Invitations & Join Codes** | Deferred Core | Sprint 4 | SMTP email delivery and alphanumeric join codes for inviting travel companions. |
-| **Trip Briefing Module** | Deferred Core | Sprint 5 | Secondary AI engine for destination packing lists, cultural customs, and souvenirs. |
+| **JWT Authentication** | Removed from scope | n/a | User registration, login, BCrypt password hashing, and token sessions. |
+| **Email Invitations & Join Codes** | Removed from scope | n/a | SMTP email delivery and alphanumeric join codes for inviting travel companions. |
+| **Trip Briefing Module** | Shipped early | Sprint 3 | Secondary AI engine for destination packing lists, cultural customs, and souvenirs. |
 | **Live Weather Integration** | Deferred Core | Sprint 5 | OpenWeatherMap API for weather-aware "Perfect Days" scheduling. |
 | **UI Polish & Animations** | Deferred Polish | Sprint 6 | View transitions, toast error banners, and loading indicators. |
-| **Cloud Hosting & Production DB** | Deferred Infra | Sprint 7 | Supabase/Neon cloud PostgreSQL and containerized Spring Boot hosting, including Postgres cloud sync. |
+| **Cloud Hosting & Production DB** | Removed from scope | n/a | Supabase/Neon cloud PostgreSQL and containerized Spring Boot hosting, including Postgres cloud sync. |
 | **Transit / Live Pricing / Calendar** | Nice-to-Have | Post-MVP | Google Maps transit routing, Skyscanner pricing, and `.ics` export. |
 
 ---
@@ -110,25 +110,25 @@ The team operates on a **Scaffolding First / Local-First** execution philosophy:
 
 ---
 
-### Sprint 4: Authentication & Group Coordination (Deferred)
-* **Goal:** Introduce production-grade security, persistent accounts, and invitation mechanics.
-* **Estimated Points:** 24 pts
+### Sprint 4: Authentication & Group Coordination (Removed from Scope)
+* **Status:** Removed. WudjaBudja is a local application whose only cloud piece is the AI model, so there are no accounts, invites or join codes (Decision 5 in `decisions-log.md`). Rows are kept for the record.
 
-| ID | Task | Assignee | Priority | Pts | Acceptance Criteria / Technical Details |
-| :--- | :--- | :--- | :---: | :---: | :--- |
-| **AUTH-01** | Register API | Lukas | P0 | 5 | `POST /api/auth/register`. Hash passwords using BCrypt. Validate unique email. |
-| **AUTH-02** | Login API | Lukas | P0 | 5 | `POST /api/auth/login`. Verify credentials, generate 24-hour JWT. |
-| **AUTH-03** | JavaFX Auth Manager | Ethan / Lukas | P0 | 3 | Singleton storing JWT in memory and attaching `Bearer` header to downstream calls. |
-| **AUTH-04** | Login/Reg Views | Miles | P0 | 5 | FXML views with client-side validation (matching passwords, email regex). |
-| **TRIP-01** | Create Trip API | George | P0 | 3 | `POST /api/trips`. Generates unique `join_code`. |
-| **TRIP-02** | Email Invite Engine | George | P1 | 5 | SMTP email dispatch sending HTML emails with `join_code`. |
-| **TRIP-03** | Join Trip Flow | George | P1 | 3 | `POST /api/trips/join`. Maps authenticated user to `trip_participants`. |
+| ID | Task | Assignee | Pts | Reason Removed |
+| :--- | :--- | :--- | :---: | :--- |
+| **AUTH-01** | Register API | Lukas | 5 | No accounts in a local app |
+| **AUTH-02** | Login API | Lukas | 5 | No accounts in a local app |
+| **AUTH-03** | JavaFX Auth Manager | Ethan / Lukas | 3 | No accounts in a local app |
+| **AUTH-04** | Login/Reg Views | Miles | 5 | No accounts in a local app |
+| **TRIP-01** | Create Trip API (with `join_code`) | George | 3 | Trip creation shipped as MVP-11, no join codes needed |
+| **TRIP-02** | Email Invite Engine | George | 5 | Group is entered on one machine |
+| **TRIP-03** | Join Trip Flow | George | 3 | Group is entered on one machine |
 
 ---
 
-### Sprint 5: Trip Briefing & Context Expansion (Deferred)
+### Sprint 5: Trip Briefing & Context Expansion (Partly Shipped)
 * **Goal:** Expand AI capabilities beyond scheduling into comprehensive destination preparation and weather awareness.
 * **Estimated Points:** 23 pts
+* **Update:** BRIEF-01, BRIEF-02 and BRIEF-03 shipped early in Sprint 3. WEATHER-01 (a second cloud API, if added) and FINAL-01 are still planned.
 
 | ID | Task | Assignee | Priority | Pts | Acceptance Criteria / Technical Details |
 | :--- | :--- | :--- | :---: | :---: | :--- |
@@ -150,11 +150,12 @@ The team operates on a **Scaffolding First / Local-First** execution philosophy:
 | **UI-01** | Global Toast & Alert System | Miles | P1 | 5 | Non-blocking alert banners for network failures, validation errors, and async progress. |
 | **UI-02** | Responsive Layout & Theming | Miles | P2 | 5 | CSS clean-up, responsive window resizing, and consistent spacing across all views. |
 | **API-ERR** | API Error Handling Polish | George | P1 | 3 | Consistent RFC 7807 error responses across all controllers. |
+| **PKG-01** | Executable `.jar` Build | Miles | P1 | TBD | Package the app as an executable `.jar` so it runs without Maven. |
 
 ---
 
 ### Sprint 7+: Production Deployment & Extended Epics (Deferred)
-* **Cloud Database:** Migrate local PostgreSQL to Supabase or Neon.
-* **Containerization:** Docker container setup for Spring Boot backend.
+* ~~**Cloud Database:** Migrate local PostgreSQL to Supabase or Neon.~~ Removed from scope (Decision 5).
+* ~~**Containerization:** Docker container setup for Spring Boot backend.~~ Removed from scope (Decision 5).
 * **Calendar Sync (.ics):** Downloadable calendar files for winning itineraries.
 * **Expense Tracker:** Post-trip cost splitting and debt calculation.

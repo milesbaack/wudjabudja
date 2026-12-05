@@ -2,12 +2,109 @@
 
 **Project Purpose:** A unified, AI-powered travel planning tool designed to optimize group trips based on combined interests and budgets, eliminating the stress of designated "group planners."
 
-**Architecture Summary:**
-* **Frontend:** JavaFX (Single-window `BorderPane` with persistent sidebar navigation, targeting Java 11 `HttpClient` + Jackson).
-* **Backend:** Java Spring Boot REST API (`http://localhost:8080`).
-* **Database:** PostgreSQL (Local PostgreSQL instance for MVP Sprints 1–3; cloud hosting via Supabase/Neon deferred).
-* **Security:** Spring Security (Permit-all on MVP routes for Sprints 1–3; BCrypt & JWT authentication deferred to Sprint 4).
-* **AI Service:** Google Gemini Flash API (`gemini-3.6-flash`, called exclusively by Spring Boot backend via `GEMINI_API_KEY`).
+**Architecture Style: Local Application with Cloud AI Model Integration**
+
+WudjaBudja runs entirely on the user's computer. The only part of the system that lives in the cloud is the AI model (Google Gemini). There is no hosted server, no cloud database, no login accounts, and no peer-to-peer syncing.
+
+* **Frontend:** JavaFX desktop app (single-window `BorderPane` with persistent sidebar navigation, Java `HttpClient` + Jackson).
+* **Backend:** Java Spring Boot REST API running locally on the same machine (`http://localhost:8080`).
+* **Storage:** Local PostgreSQL database (`Code/database/schema.sql`). All data stays on the user's machine. Lukas's JSON file storage is on the `Local-JSON-Database-Facade` branch for review (LOCAL-01).
+* **Packaging:** Today the backend and frontend are two Maven projects started from source (see [Run it locally](#run-it-locally-mac)). Packaging them as an executable `.jar` is planned (PKG-01).
+* **Security:** No real login. Authentication was removed from scope (see Decision 5 in [`docs/decisions-log.md`](docs/decisions-log.md)), so the opening screen accepts any email and password. The only secret is the Gemini API key, which lives in an environment variable on the machine running the backend.
+* **AI Service (cloud):** Google Gemini Flash (`gemini-3.6-flash`) called over HTTPS from the backend only. See [AI Integration (Cloud Model)](#ai-integration-cloud-model).
+
+---
+
+## AI Integration (Cloud Model)
+
+WudjaBudja's planning engine is a cloud-hosted large language model. Everything else in the app runs locally, so this section documents the one place the app depends on an outside service.
+
+### Why a cloud model
+
+* Planning a group trip means balancing several travelers' budgets, wake times, travel radius and interests at once. A general-purpose LLM can reason over all of that and produce a full itinerary, which would take a huge rules engine to do by hand.
+* Running a model that size locally isn't realistic on a student laptop. Calling a hosted model keeps the app light and lets us swap models with one setting.
+* Gemini supports **structured output**: we hand it a JSON schema and it answers in exactly that shape, so the backend can parse and check the answer like any other API response.
+
+### Integration architecture
+
+```
+JavaFX app ──HTTP──▶ Spring Boot (localhost) ──HTTPS──▶ Google Gemini API (cloud)
+                         │
+                         ├─ TripContextService  builds the trip context JSON from storage
+                         ├─ GeminiService       sends it, retries, parses, validates
+                         └─ Local PostgreSQL    saves validated itineraries / briefings
+```
+
+| Piece | Where | What it does |
+| :--- | :--- | :--- |
+| `TripContextService` | `Code/backend/.../service` | Combines the trip and every traveler's quiz answers into one trip context JSON (shape: `Code/ai-pipeline/samples/trip_context.json`). |
+| `GeminiService` | `Code/backend/.../service` | The only class that talks to the cloud. Sends the request, handles retries, parses and validates the answer. |
+| System prompts | `Code/backend/src/main/resources/ai/*_system.txt` | Instructions for the Itinerary Engine and the Trip Briefing. |
+| Output schemas | `Code/backend/src/main/resources/ai/*_schema.json` | The JSON shape Gemini must return. |
+| Test harness | `Code/ai-pipeline/GeminiTest.java` | Standalone runner for trying prompts without starting the backend. |
+
+The JavaFX app never calls Gemini directly and never holds the API key.
+
+### Two AI features
+
+1. **Itinerary Engine** (`POST /api/trips/{id}/itinerary`): 3 options per morning, afternoon and evening block for each day, splitting the group into subgroups when interests or budgets conflict (max one split block per day). Results feed Borda Count voting.
+2. **Trip Briefing** (`POST /api/trips/{id}/briefing`): cultural customs, local phrases, packing list, historical facts, season/crowd advisory, and a personalized souvenir idea per traveler.
+
+### Request flow
+
+1. User clicks **Generate Group Options** (or **Generate Trip Briefing**).
+2. `TripContextService` builds the trip context JSON from local storage.
+3. `GeminiService` sends one HTTPS request to the Gemini Interactions API with the system prompt, the trip context as input, and the output schema (`response_format`, `application/json`).
+4. Gemini returns JSON in that schema.
+5. The backend runs checks the schema can't enforce (below). Pass: the result is saved locally and returned to the UI. Fail: the UI shows exactly which rule failed and the user can click **Regenerate**.
+
+### What data leaves the machine
+
+Only the trip context is sent to Google:
+
+* Trip: internal numeric trip ID, destination, start/end dates, number of days, trip type, total budget
+* Per traveler: an internal numeric ID and role, wake time, travel experience level, max travel radius, budget by category, spending cap per time block (`per_block_cap_usd`), and interests
+
+Not sent: names, email addresses, or any credentials. Travelers show up to the model only as numeric IDs.
+
+### Validating the model's answer
+
+AI output is treated as untrusted until it passes these checks in `GeminiService` (`checkItinerary` and `checkBriefing`):
+
+* Itinerary has exactly the trip's number of days, with the correct dates in order
+* Every traveler is in exactly one subgroup per time block, and no unknown travelers appear
+* No activity costs more than the lowest spending cap in its subgroup
+* Every activity has a valid start time no earlier than the subgroup's latest wake time + 1 hour
+* At most one split (subgroup) block per day
+* Briefing has customs, phrases, a packing list, facts and a season advisory, and a souvenir for every traveler
+
+### Reliability and failure handling
+
+| Situation | Behavior |
+| :--- | :--- |
+| Temporary cloud error (`429`, `500`, `502`, `503`, `504`) or network error | Auto-retry up to **3 tries**, 2 seconds apart (MVP-12). |
+| Request takes too long | 3-minute timeout, then a clear error. |
+| Answer isn't valid JSON or fails a check | No auto-retry. Error lists the failed rule(s); user clicks **Regenerate**. |
+| API key missing | `GEMINI_API_KEY is not set on the backend`. The rest of the app still runs. |
+| No internet | Saved trips, quiz answers, itineraries, votes and briefings all still work. Only generating new itineraries/briefings is unavailable. |
+
+### Configuration and API key handling
+
+| Setting | How | Default |
+| :--- | :--- | :--- |
+| `GEMINI_API_KEY` | Environment variable on the machine running the backend | none (required for AI features) |
+| `GEMINI_MODEL` | Optional environment variable | `gemini-3.6-flash` |
+
+* The key is read when a call is made, not at startup, so teammates without a key can still run everything else.
+* Never commit the key or paste it in any doc. This repo is public.
+* We use the free tier. Heavier models (3.7, 3.8) kept hitting quota limits, which is why Flash is the default (Decision 3 in `docs/decisions-log.md`).
+
+### Known limitations
+
+* Output can vary between runs for the same trip; validation keeps it within the rules but not identical.
+* Prices and opening hours come from the model, not a live source, so they are estimates.
+* Free-tier rate limits can cause `429`s during heavy testing (auto-retry covers short bursts).
+* The Trip Briefing fills in default preferences for travelers who haven't taken the quiz yet, so it can run before the whole group is done. The Itinerary Engine instead requires every traveler's quiz.
 
 ---
 
@@ -84,7 +181,7 @@ mvn javafx:run
 ```
 
 ### Click path
-1. Log in with any email and password (real login comes in Sprint 4). You land on **Plan a Trip**.
+1. The opening screen is a placeholder: type any email and password (there are no accounts, see Decision 5 in `docs/decisions-log.md`). You land on **Plan a Trip**.
 2. Enter a destination, start and end dates (1 to 7 days), trip type and total budget. Click **Create Trip & Start Quiz**.
 3. Answer the 6 quiz steps for the trip creator, then click **Save & Continue** on the review step.
 4. On **Shared Trip**, invite additional travelers by email and click **Take / Edit Quiz** next to each traveler to enter their preferences on one laptop.
@@ -123,7 +220,7 @@ mvn javafx:run
 
 ## MVP Approach & Philosophy (Sprints 1 to 3)
 
-**Scaffolding first.** Everything runs locally (local PostgreSQL, local Spring Boot), and we connect the pieces we already built in the most minimal way possible, then expand from there. Authentication, email invites, hosted infrastructure, and secondary nice-to-have features move to later sprints.
+**Scaffolding first.** Everything runs locally (local PostgreSQL, local Spring Boot), and we connect the pieces we already built in the most minimal way possible, then expand from there. Secondary nice-to-have features move to later sprints. Authentication, email invites and hosted infrastructure were later removed from scope entirely (see [Roadmap](#5-roadmap-after-the-architecture-change)).
 
 *Story points are proposed and get confirmed at lab.*
 
@@ -153,15 +250,15 @@ mvn javafx:run
 * **Options Display:** JavaFX interface displaying real generated options grouped by day and time block with local sorting/filtering.
 * **Shared Trips:** Multiple users joined to the same trip with divergent preferences and subgroup split support.
 * **Borda Count Voting & Tie-Breaker:** Ranked-choice voting (1st = 3 pts, 2nd = 2 pts, 3rd = 1 pt) with deterministic tie-breaking on lowest `estimated_cost_usd`.
+* **Trip Briefing (shipped early in Sprint 3):** Secondary Gemini engine generating destination customs, language phrases, packing lists, facts, a season advisory, and souvenirs.
 
 ### Deferred to Later Sprints (Sprints 4 to 6)
-* **Secure Authentication & JWT:** User registration, password hashing (BCrypt), and 24-hour JWT token sessions.
-* **Trip Invitations:** Automated email dispatch via SMTP and unique alphanumeric `join_code` sharing.
-* **Cloud Database & Hosting:** Migrating local Postgres and Spring Boot to Supabase/Neon and cloud containers, including Postgres cloud sync.
 * **Travel Mode:** How the group gets there (car, plane or train). Deferred at the Nov 9 scrum meeting.
-* **"Trip Briefing" Module:** Secondary AI engine generating destination customs, language phrases, packing lists, and souvenirs.
 * **Weather-Aware "Perfect Days":** Live weather forecast integration into final itinerary presentations.
 * **UI Polish & Animations:** Visual feedback polish, transition animations, and error handling toasts.
+
+### Removed from Scope (Local App + Cloud AI Model)
+* **Secure Authentication & JWT**, **Trip Invitations** (email + join codes), and **Cloud Database & Hosting** were dropped when WudjaBudja became a local application whose only cloud piece is the AI model. See [Roadmap](#5-roadmap-after-the-architecture-change).
 
 ### Nice-to-Have Features (Future Iterations / High Risk)
 * **Public Transit Routing:** Step-by-step transit navigation via Google Maps API.
@@ -259,27 +356,30 @@ mvn javafx:run
 
 ---
 
-## 5. Deferred Roadmap (Sprints 4+)
+## 5. Roadmap After the Architecture Change
 
-The original backlog tasks are preserved and prioritized for subsequent sprints. At the Nov 9 scrum meeting, login/auth, Postgres cloud sync and travel mode (car/plane/train) were deferred, so each sprint below moved back one.
+Login, invitations and cloud hosting are **out of scope**: the app is a local application whose only cloud piece is the AI model (Decision 5 in [`docs/decisions-log.md`](docs/decisions-log.md)). Original tasks are kept below with their owners and original estimates for the record.
 
-### Sprint 4: Authentication & Invitations
-* **AUTH-01 (Lukas - 5 pts):** `POST /api/auth/register` with BCrypt password hashing.
-* **AUTH-02 (Lukas - 5 pts):** `POST /api/auth/login` returning 24-hour JWT token.
-* **AUTH-03 (Ethan / Lukas - 3 pts):** JavaFX `AuthManager` singleton managing session tokens and `Bearer` headers.
-* **AUTH-04 (Miles - 5 pts):** Login and registration FXML views wired to auth endpoints.
-* **TRIP-02 (George - 5 pts):** Automated HTML email dispatch with invite codes.
-* **TRIP-03 (George - 3 pts):** Join trip via code endpoint.
+### Removed from scope
+| ID | Task | Owner | Pts | Reason |
+| :--- | :--- | :--- | :---: | :--- |
+| AUTH-01 | Register with BCrypt | Lukas | 5 | No accounts in a local app |
+| AUTH-02 | Login + 24-hour JWT | Lukas | 5 | No accounts in a local app |
+| AUTH-03 | JavaFX `AuthManager` session tokens | Ethan / Lukas | 3 | No accounts in a local app |
+| AUTH-04 | Login/registration views | Miles | 5 | No accounts in a local app |
+| TRIP-02 | Email invite dispatch | George | 5 | Group is entered on one machine |
+| TRIP-03 | Join trip via code | George | 3 | Group is entered on one machine |
+| DEPLOY-01 | Cloud DB + backend hosting | Lukas / George | 6 | Backend and storage stay local |
 
-### Sprint 5: Trip Briefing & Weather Integration
-* **BRIEF-01 (Ethan - 5 pts):** Secondary Gemini prompt engine generating cultural customs, phrases, packing lists, and souvenirs.
-* **BRIEF-02 (George - 3 pts):** `GET /api/trips/{id}/briefing` REST endpoint.
-* **BRIEF-03 (Miles - 5 pts):** JavaFX Trip Briefing tab layout.
-* **WEATHER-01 (Ethan / George - 5 pts):** Weather API integration for real-time forecasting and "Perfect Days" alignment.
-
-### Sprint 6: UI Polish & Production Scaffolding
-* **UI-POLISH (Miles - 8 pts):** Consistent styling, responsive layout tuning, error banners, and loading state animations.
-* **DEPLOY-01 (Lukas / George - 6 pts):** Cloud database provisioning (Supabase/Neon), containerization, and backend production deployment.
+### Still planned
+| ID | Task | Owner | Pts | Status |
+| :--- | :--- | :--- | :---: | :--- |
+| BRIEF-01 | Trip Briefing Gemini engine | Ethan | 5 | Shipped early in Sprint 3 |
+| BRIEF-02 | Briefing endpoint | George | 3 | Shipped early in Sprint 3 |
+| BRIEF-03 | Trip Briefing tab | Miles | 5 | Shipped early in Sprint 3 |
+| WEATHER-01 | Weather API + "Perfect Days" | Ethan / George | 5 | Planned (second cloud API, if added) |
+| UI-POLISH | Styling, error banners, loading states | Miles | 8 | Planned |
+| PKG-01 | Executable `.jar` build | Miles | TBD | Planned |
 
 ---
 
